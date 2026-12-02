@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#35114f" />
+  <meta name="description" content="Fornalha — pizzaria fictícia, pizza feita para dividir." />
+  <title>Fornalha — Pizzaria</title>
+  <style>
+    :root {
+      --violet: #35114f;
+      --violet-deep: #210a34;
+      --violet-light: #572276;
+      --cream: #f7f1e8;
+      --gold: #f5cf58;
+      --orange: #ed6b36;
+      --ink: #201827;
+      --muted: #cbbbd7;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--violet); }
+    body { margin: 0; background: var(--violet); color: var(--cream); font-family: var(--sans); overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    .progress { position: fixed; z-index: 30; top: 0; left: 0; height: 3px; width: 100%; pointer-events: none; }
+    .progress span { display: block; height: 100%; width: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+    .header { position: absolute; z-index: 10; top: 0; left: 0; width: 100%; padding: 24px 5vw; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg, rgba(20,7,31,.58), transparent); }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-seal { width: 39px; height: 39px; border: 1px solid var(--gold); border-radius: 50%; display: grid; place-items: center; color: var(--gold); font: 21px var(--serif); transform: rotate(-12deg); }
+    .brand-name { font-size: 17px; letter-spacing: .12em; font-weight: 900; line-height: .9; }
+    .brand-name small { display: block; font-size: 8px; letter-spacing: .35em; font-weight: 500; margin-top: 7px; }
+    .nav { display: flex; gap: clamp(18px, 3vw, 44px); align-items: center; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; }
+    .nav a:not(.nav-button) { opacity: .82; transition: opacity .2s; }
+    .nav a:not(.nav-button):hover { opacity: 1; }
+    .nav-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--violet-deep); border-radius: 99px; padding: 13px 18px; font-weight: 800; transition: transform .2s, background .2s; }
+    .nav-button:hover { transform: translateY(-2px); background: #ffe283; }
+    .hero { min-height: 100svh; position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; padding: 150px 8vw 10vh; }
+    .hero-photo { position: absolute; z-index: -2; inset: 0; background: url('assets/pizzaria-hero.jpg') 58% 48%/cover no-repeat; transform: scale(1.06); will-change: transform; }
+    .hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(34,9,52,.94) 0%, rgba(42,13,62,.84) 32%, rgba(42,13,62,.25) 72%, rgba(42,13,62,.06) 100%), linear-gradient(0deg, rgba(33,10,52,.56), transparent 60%); }
+    .hero-copy { max-width: 760px; position: relative; }
+    .kicker { display: flex; align-items: center; gap: 11px; text-transform: uppercase; letter-spacing: .24em; font-size: 10px; color: var(--gold); font-weight: 800; }
+    .kicker::before { content: ''; width: 31px; height: 1px; background: currentColor; }
+    h1 { font: 900 clamp(5rem, 13.4vw, 12.5rem)/.76 var(--sans); letter-spacing: -.09em; margin: 25px 0 22px; text-transform: uppercase; }
+    h1 span { display: block; color: var(--gold); padding-left: .48em; }
+    .hero p { color: rgba(247,241,232,.82); font: 17px/1.6 var(--serif); max-width: 420px; margin: 26px 0 30px; }
+    .action { min-height: 48px; display: inline-flex; gap: 24px; align-items: center; color: var(--violet-deep); background: var(--gold); padding: 15px 19px 15px 23px; border-radius: 99px; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 900; transition: .25s; }
+    .action:hover { transform: translateY(-3px); background: #ffe285; }
+    .action b { font: 19px var(--serif); }
+    .hero-bottom { position: absolute; left: 5vw; right: 5vw; bottom: 25px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: .16em; font-size: 9px; color: rgba(247,241,232,.7); }
+    .hero-bottom .scroll-hint { display: flex; align-items: center; gap: 11px; }
+    .scroll-hint i { width: 42px; height: 1px; background: var(--gold); transform-origin: left; animation: hint 1.4s infinite; }
+    @keyframes hint { 50% { transform: scaleX(.45); } }
+    .ticker { background: var(--gold); color: var(--violet-deep); white-space: nowrap; overflow: hidden; padding: 13px 0; font: italic 18px var(--serif); }
+    .ticker-track { display: inline-flex; gap: 26px; animation: ticker 24s linear infinite; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+    .intro { padding: 130px 8vw 100px; background: var(--violet); display: grid; grid-template-columns: .85fr 1.15fr; gap: 8vw; align-items: center; }
+    .intro h2, .story-copy h2, .menu-heading h2, .closing h2 { margin: 18px 0; font: 400 clamp(3.3rem, 7.5vw, 7.2rem)/.88 var(--serif); letter-spacing: -.07em; }
+    .intro h2 em, .story-copy h2 em, .menu-heading h2 em, .closing h2 em { font-weight: 400; color: var(--gold); }
+    .intro-text { max-width: 475px; color: var(--muted); font: 17px/1.8 var(--serif); }
+    .intro-photo { height: min(62vw, 540px); min-height: 330px; position: relative; overflow: hidden; border-radius: 2px; }
+    .intro-photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+    .intro-photo.in-view img { transform: scale(1); }
+    .photo-label { position: absolute; right: 16px; bottom: 16px; background: var(--gold); color: var(--violet-deep); padding: 10px 13px; font-size: 9px; text-transform: uppercase; letter-spacing: .15em; font-weight: 900; }
+    .story { background: var(--violet-deep); position: relative; }
+    .story-inner { max-width: 1500px; margin: auto; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; padding: 0 8vw; }
+    .story-copy { position: relative; z-index: 2; }
+    .story-step { min-height: 90svh; display: flex; flex-direction: column; justify-content: center; padding: 100px 10vw 100px 0; opacity: .2; transform: translateY(18px); will-change: opacity, transform; }
+    .story-number { color: var(--gold); text-transform: uppercase; letter-spacing: .2em; font-size: 10px; }
+    .story-copy h2 { font-size: clamp(3.2rem, 6.8vw, 6.3rem); }
+    .story-copy p { color: var(--muted); max-width: 355px; font: 16px/1.75 var(--serif); }
+    .story-visual { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+    .visual-backdrop { position: absolute; width: min(38vw, 490px); aspect-ratio: 1; border-radius: 50%; background: var(--violet-light); }
+    .visual-frame { position: relative; z-index: 1; width: min(37vw, 480px); height: min(67vh, 620px); min-height: 390px; border: 7px solid var(--violet); background: var(--violet); box-shadow: 0 24px 65px rgba(0,0,0,.35); overflow: hidden; transform: rotate(2deg); }
+    .visual-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); will-change: opacity, transform; }
+    .visual-mark { position: absolute; z-index: 2; right: 0; bottom: 0; padding: 12px 15px; background: var(--gold); color: var(--violet-deep); text-transform: uppercase; letter-spacing: .14em; font-size: 9px; font-weight: 900; }
+    .menu { padding: 130px 8vw 150px; background: var(--cream); color: var(--ink); }
+    .menu-heading { max-width: 1300px; margin: 0 auto 58px; display: flex; align-items: end; justify-content: space-between; gap: 30px; }
+    .menu-heading h2 { margin-bottom: 0; }
+    .menu-heading h2 em { color: var(--violet-light); }
+    .menu-heading p { max-width: 260px; color: #665d67; font: 14px/1.65 var(--serif); }
+    .menu-grid { max-width: 1300px; margin: auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .dish { position: relative; min-width: 0; }
+    .dish-photo { overflow: hidden; aspect-ratio: .84; background: #ddd; position: relative; }
+    .dish-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+    .dish:hover .dish-photo img { transform: scale(1.07); }
+    .dish-num { position: absolute; top: 14px; left: 14px; background: var(--gold); color: var(--violet-deep); border-radius: 50%; width: 35px; height: 35px; display: grid; place-items: center; font: italic 14px var(--serif); }
+    .dish-info { padding: 19px 2px 0; display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .dish-info h3 { font: italic 28px/1 var(--serif); margin: 0 0 9px; }
+    .dish-info p { color: #6d6570; font-size: 11px; line-height: 1.6; max-width: 240px; margin: 0; }
+    .dish-info strong { color: var(--violet); font-size: 12px; white-space: nowrap; }
+    .closing { background: var(--violet); min-height: 78svh; display: grid; place-items: center; text-align: center; padding: 100px 7vw; position: relative; overflow: hidden; }
+    .closing::before { content: 'F'; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-58%); font: 900 75vw/.7 var(--sans); letter-spacing: -.12em; color: rgba(255,255,255,.035); pointer-events: none; }
+    .closing-content { position: relative; z-index: 1; }
+    .closing h2 { font-size: clamp(4.2rem, 10vw, 10rem); margin: 24px 0; }
+    .closing p { color: var(--muted); font: 16px/1.6 var(--serif); max-width: 365px; margin: 0 auto 26px; }
+    .footer { padding: 26px 5vw; background: var(--violet-deep); display: flex; justify-content: space-between; align-items: center; gap: 20px; color: rgba(247,241,232,.7); font-size: 9px; text-transform: uppercase; letter-spacing: .14em; }
+    .footer .brand { color: var(--cream); }
+    .footer .brand-seal { width: 30px; height: 30px; font-size: 15px; }
+    .footer .brand-name { font-size: 12px; }
+    .footer .brand-name small { font-size: 6px; margin-top: 5px; }
+    .footer-note { opacity: .55; }
+    .reveal { opacity: 0; transform: translateY(34px); transition: opacity .8s, transform .8s cubic-bezier(.2,.7,.2,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .wait-1 { transition-delay: .12s; }.wait-2 { transition-delay: .24s; }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: 22px; transform: translate(-50%, 20px); opacity: 0; background: var(--cream); color: var(--violet-deep); padding: 14px 20px; max-width: calc(100vw - 30px); border-radius: 99px; box-shadow: 0 8px 30px #0004; font-size: 12px; transition: .25s; text-align: center; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    @media (max-width: 760px) {
+      .header { padding: 16px 5vw; }.brand-seal { width: 33px; height: 33px; }.brand-name { font-size: 14px; }.nav { gap: 12px; }.nav a:not(.nav-button) { display: none; }.nav-button { min-height: 44px; padding: 10px 13px; font-size: 9px; }
+      .hero { min-height: 96svh; padding: 135px 7vw 80px; align-items: end; }.hero-photo { background-position: 58% center; }.hero::after { background: linear-gradient(0deg, rgba(34,9,52,.96) 0%, rgba(42,13,62,.78) 38%, rgba(42,13,62,.08) 100%); }
+      h1 { font-size: clamp(4.8rem, 20vw, 8rem); margin-top: 20px; }.hero p { font-size: 15px; max-width: 320px; }.hero-bottom { left: 5vw; right: 5vw; font-size: 8px; }
+      .ticker { padding: 11px 0; font-size: 16px; }
+      .intro { display: flex; flex-direction: column; padding: 90px 7vw 80px; gap: 18px; align-items: stretch; }.intro h2 { font-size: 17vw; }.intro-text { font-size: 15px; }.intro-photo { height: 82vw; min-height: 0; }
+      .story-inner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; padding: 0 5vw; }.story-copy { position: relative; z-index: 2; min-width: 0; }.story-step { min-height: 82svh; padding: 50px 5px 50px 0; justify-content: center; }.story-number { font-size: 8px; letter-spacing: .13em; }.story-copy h2 { font-size: clamp(2rem,8.5vw,3.7rem); line-height: .98; overflow-wrap: normal; }.story-copy p { max-width: none; padding: 0; background: none; font-size: 14px; line-height: 1.55; }
+      .story-visual { position: sticky; top: 21svh; height: 58svh; margin: 0; z-index: 1; pointer-events: none; min-width: 0; }.visual-backdrop { width: min(43vw,230px); }.visual-frame { width: min(39vw,230px); min-width: 135px; height: 50svh; min-height: 0; border-width: 4px; }.visual-mark { padding: 9px 10px; font-size: 8px; letter-spacing: .1em; }
+      .menu { padding: 90px 7vw 100px; }.menu-heading { display: block; margin-bottom: 35px; }.menu-heading h2 { font-size: 17vw; }.menu-heading p { margin-top: 20px; }.menu-grid { grid-template-columns: 1fr; gap: 36px; }.dish-photo { aspect-ratio: 1.02; }.dish-info h3 { font-size: 30px; }
+      .closing { min-height: 78svh; }.closing h2 { font-size: 17vw; }.footer { align-items: start; flex-direction: column; padding: 25px 7vw; }
+    }
+    @media (max-width: 370px) {
+      .hero { padding-left: 6vw; padding-right: 6vw; }
+      h1 { font-size: clamp(3.8rem, 19vw, 5rem); letter-spacing: -.085em; }
+      .hero-bottom { letter-spacing: .09em; }
+      .hero-bottom > span:first-child { max-width: 45%; line-height: 1.5; }
+      .story-inner { grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); gap: 8px; }
+      .story-copy h2 { font-size: clamp(1.9rem, 8.2vw, 2.4rem); }
+      .visual-frame { min-width: 0; width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <header class="header">
+    <a class="brand" href="#top" aria-label="Fornalha Pizzaria, início"><span class="brand-seal">F</span><span class="brand-name">FORNALHA<small>PIZZARIA</small></span></a>
+    <nav class="nav" aria-label="Navegação"><a href="#historia">A casa</a><a href="#sabores">Sabores</a><a class="nav-button" href="#pedido">Pedir agora&nbsp; ↗</a></nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="hero-copy reveal visible"><div class="kicker">Pizza feita para dividir</div><h1>O forno<br><span>acendeu.</span></h1><p>Escolha seu sabor, abra a caixa e deixe o jantar cuidar do resto.</p><a class="action" href="#sabores">Ver o cardápio <b>↘</b></a></div>
+      <div class="hero-bottom"><span>Pizza, gente querida e mais um pedaço</span><span class="scroll-hint">Continue descendo <i></i></span></div>
+    </section>
+    <div class="ticker"><div class="ticker-track"><span>Borda dourada · queijo derretido · alguém sempre pede mais ✳</span><span>Borda dourada · queijo derretido · alguém sempre pede mais ✳</span><span>Borda dourada · queijo derretido · alguém sempre pede mais ✳</span><span>Borda dourada · queijo derretido · alguém sempre pede mais ✳</span></div></div>
+    <section class="intro" id="historia">
+      <div class="intro-copy reveal"><div class="kicker">A mesa fica melhor assim</div><h2>Boa pizza<br><em>reúne.</em></h2><p class="intro-text">Um pedaço puxa o outro. O jantar vira conversa e ninguém precisa escolher entre comer e ficar mais um pouco.</p></div>
+      <div class="intro-photo reveal wait-1"><img src="assets/pizzaria-cardapio.jpg" alt="Pizza recém-assada sendo servida sobre uma tábua" loading="lazy" decoding="async"><span class="photo-label">Puxa mais uma cadeira.</span></div>
+    </section>
+    <section class="story">
+      <div class="story-inner">
+        <div class="story-copy">
+          <article class="story-step" data-step="0"><span class="story-number">01 — Escolha o sabor</span><h2>Vai no<br>seu <em>clássico.</em></h2><p>Marguerita, pepperoni ou quatro queijos. O cardápio deixa a escolha fácil.</p></article>
+          <article class="story-step" data-step="1"><span class="story-number">02 — Sai do forno</span><h2>Borda<br><em>dourada.</em></h2><p>Queijo derretido, fatia no ponto e aquele cheiro bom assim que a caixa abre.</p></article>
+          <article class="story-step" data-step="2"><span class="story-number">03 — Vai pra mesa</span><h2>Divide<br>como <em>quiser.</em></h2><p>Inteira, meia a meia, mais um pedaço. A melhor parte é chamar todo mundo.</p></article>
+          <article class="story-step" data-step="3"><span class="story-number">04 — Faça seu pedido</span><h2>Da tela<br>pra <em>mesa.</em></h2><p>Escolha seus sabores, confira o pedido e fale com a pizzaria pelo WhatsApp.</p></article>
+        </div>
+        <div class="story-visual" data-step="0" aria-hidden="true"><div class="visual-backdrop"></div><div class="visual-frame"><img src="assets/pizza-margherita.jpg" alt="" loading="lazy" decoding="async"><img src="assets/pizza-pepperoni.jpg" alt="" loading="lazy" decoding="async"><img src="assets/pizza-quatro-queijos.jpg" alt="" loading="lazy" decoding="async"><img src="assets/pizza-calabresa.jpg" alt="" loading="lazy" decoding="async"><span class="visual-mark">Feita para compartilhar</span></div></div>
+      </div>
+    </section>
+    <section class="menu" id="sabores">
+      <div class="menu-heading reveal"><div><div class="kicker" style="color:var(--violet-light)">Do forno pra mesa</div><h2>Escolha<br><em>a sua.</em></h2></div><p>Três sabores da casa para começar. Depois, a gente escolhe mais um.</p></div>
+      <div class="menu-grid">
+        <article class="dish reveal"><div class="dish-photo"><img src="assets/pizza-margherita.jpg" alt="Pizza marguerita assada com manjericão" loading="lazy" decoding="async"><span class="dish-num">01</span></div><div class="dish-info"><div><h3>Marguerita da casa</h3><p>Molho de tomate, muçarela, manjericão e azeite.</p></div><strong>R$ 49</strong></div></article>
+        <article class="dish reveal wait-1"><div class="dish-photo"><img src="assets/pizza-pepperoni.jpg" alt="Pizza de pepperoni saindo do forno" loading="lazy" decoding="async"><span class="dish-num">02</span></div><div class="dish-info"><div><h3>Pepperoni</h3><p>Molho de tomate, muçarela e pepperoni.</p></div><strong>R$ 57</strong></div></article>
+        <article class="dish reveal wait-2"><div class="dish-photo"><img src="assets/pizza-quatro-queijos.jpg" alt="Pizza de queijos com folhas frescas" loading="lazy" decoding="async"><span class="dish-num">03</span></div><div class="dish-info"><div><h3>Quatro queijos</h3><p>Queijos cremosos, molho da casa e borda dourada.</p></div><strong>R$ 59</strong></div></article>
+      </div>
+    </section>
+    <section class="closing" id="pedido"><div class="closing-content reveal"><div class="kicker" style="justify-content:center">A fome já deu o sinal</div><h2>Hoje é dia<br>de <em>pizza.</em></h2><p>Escolha seu sabor e chame a pizzaria pelo WhatsApp para combinar seu pedido.</p><a class="action demo-link" href="#" data-toast="A demonstração ainda não está ligada a um número de WhatsApp.">Ver cardápio e pedir <b>↗</b></a></div></section>
+  </main>
+  <footer class="footer"><a class="brand" href="#top"><span class="brand-seal">F</span><span class="brand-name">FORNALHA<small>PIZZARIA</small></span></a><span class="footer-note">Marca fictícia · conceito visual</span><a href="#top">Voltar ao topo ↑</a></footer>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script>
+    const progress = document.querySelector('.progress span');
+    const heroPhoto = document.querySelector('.hero-photo');
+    const visual = document.querySelector('.story-visual');
+    const story = document.querySelector('.story');
+    const visualBackdrop = document.querySelector('.visual-backdrop');
+    const visualFrame = document.querySelector('.visual-frame');
+    const steps = [...document.querySelectorAll('.story-step')];
+    const storyImages = [...document.querySelectorAll('.visual-frame img')];
+    const toast = document.querySelector('.toast');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sceneStops = [
+      {color:[87,34,118],backdropScale:1,backdropX:0,backdropY:0,rotation:2,frameY:0,frameScale:1},
+      {color:[237,107,54],backdropScale:.91,backdropX:-3,backdropY:4,rotation:-3,frameY:-1,frameScale:1},
+      {color:[127,66,162],backdropScale:1.12,backdropX:3,backdropY:-2,rotation:0,frameY:0,frameScale:1.04},
+      {color:[245,207,88],backdropScale:.88,backdropX:4,backdropY:3,rotation:4,frameY:1,frameScale:1}
+    ];
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); }
+    }), {threshold:.15});
+    document.querySelectorAll('.reveal:not(.visible), .intro-photo').forEach(node => revealObserver.observe(node));
+    function updateStory(){
+      const travel = Math.max(1, story.offsetHeight - innerHeight);
+      const progress = Math.max(0, Math.min(1, -story.getBoundingClientRect().top / travel));
+      const position = progress * (steps.length - 1);
+      const from = Math.min(Math.floor(position), sceneStops.length - 2);
+      const blend = position - from;
+      const first = sceneStops[from], second = sceneStops[from + 1];
+      const value = (key) => first[key] + (second[key] - first[key]) * blend;
+      const rgb = first.color.map((channel,i) => Math.round(channel + (second.color[i] - channel) * blend));
+      visualBackdrop.style.backgroundColor = `rgb(${rgb.join(',')})`;
+      visualBackdrop.style.transform = `scale(${value('backdropScale')}) translate(${value('backdropX')}%,${value('backdropY')}%)`;
+      visualFrame.style.transform = `rotate(${value('rotation')}deg) translateY(${value('frameY')}%) scale(${value('frameScale')})`;
+      steps.forEach((step,i) => {
+        const blend = Math.max(0, 1 - Math.abs(position - i));
+        step.style.opacity = String(.16 + blend * .84);
+        step.style.transform = `translateY(${(1 - blend) * 14}px)`;
+      });
+      storyImages.forEach((img,i) => {
+        const blend = Math.max(0, 1 - Math.abs(position - i));
+        img.style.opacity = String(blend);
+        img.style.transform = `scale(${1.08 - blend * .08}) translateY(${(1 - blend) * 12}px)`;
+      });
+    }
+    function onScroll(){
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY/max : 0})`;
+      if (!reduceMotion) heroPhoto.style.transform = `scale(1.06) translateY(${Math.min(scrollY*.08,75)}px)`;
+      updateStory();
+    }
+    addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); onScroll();
+    let toastTimer;
+    document.querySelectorAll('[data-toast]').forEach(link=>link.addEventListener('click',event=>{
+      event.preventDefault(); toast.textContent=link.dataset.toast; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),3500);
+    }));
+  </script>
+</body>
+</html>
